@@ -1,209 +1,74 @@
-# ⚡ Sähkön hinta nyt – Home Assistant
+# ⚡ Sähkön hinta card
 
-Finnish spot electricity price (pörssisähkö) in Home Assistant: current price,
-cheapest hours, tomorrow's prices and ready-made automations.
-Install it from the Home Assistant **Marketplace** (search for "Sähkön hinta nyt"; HACS on Home Assistant older than 2026.11) – or use the plain YAML package.
-No API key, no registration.
+A Lovelace card for the Finnish spot electricity price (pörssisähkö) in Home Assistant.
 
-Data: **[Sähkön hinta nyt – sähkönhintanyt.org](https://sähkönhintanyt.org/)**
-(ENTSO-E / Nord Pool day-ahead, 15-minute resolution, VAT 25.5 % included).
+> **ℹ️ This card is now built into the [Sähkön hinta nyt integration](https://github.com/sahkonhintanyt-ha/sahkon-hinta-nyt-ha)**
+> (with English/Finnish texts and device highlighting). Install the integration from the
+> Marketplace (HACS) and **remove this stand-alone card**, otherwise the old card is loaded
+> instead of the new one. This repository is kept only for existing installs.
 
-🇫🇮 [Suomeksi alempana](#suomeksi)
-
-## What you get
-
-| Entity | What it does |
-|---|---|
-| `sensor.sahkon_hinta_nyt` | Current price in snt/kWh, with today's and tomorrow's prices as attributes |
-| `binary_sensor.sahko_halpaa` | `on` during the 4 cheapest hours of the day |
-
-Plus two blueprints:
-
-- **Cheapest hours → turn on device** – water heater, EV charger, floor heating
-- **Price alert** – phone notification when the price goes below or above your limit
-
-## Installation
-
-### 1. Add the sensors
-
-#### Option A: Marketplace / HACS (recommended, no YAML)
-
-[![Open your Home Assistant instance and open this repository in the Marketplace (HACS).](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=sahkonhintanyt-ha&repository=sahkon-hinta-nyt-ha&category=integration)
-
-**Home Assistant 2026.11 and newer** – HACS is now built in as the **Marketplace**:
-
-1. Settings → **Marketplace**, search for **Sähkön hinta nyt** and open it (or click the button above – it opens the Marketplace).
-2. Click **Install**. The setup opens right away; choose how many cheap hours per day you want (default 4).
-
-If you used HACS before, nothing to do: the update to 2026.11 moves it to the Marketplace and the integration keeps receiving updates (Settings → Updates).
-
-**Older Home Assistant (HACS):**
-
-1. Open HACS, search for **Sähkön hinta nyt** and open it (or click the button above).
-2. Click **Download** and restart Home Assistant.
-3. Add the integration:
-
-[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=sahkon_hinta_nyt)
-
-   or Settings → Devices & services → **Add integration** → "Sähkön hinta nyt".
-   Choose how many cheap hours per day you want (default 4). You can change it
-   later from the integration's **Configure** button.
-
-   Not showing up in the search? Add it as a custom repository instead
-   (Marketplace or HACS): `https://github.com/sahkonhintanyt-ha/sahkon-hinta-nyt-ha`,
-   type **Integration**.
-
-#### Option B: YAML package
-
-In `configuration.yaml`, enable packages (if you haven't already):
-
-```yaml
-homeassistant:
-  packages: !include_dir_named packages
-```
-
-Copy [`packages/sahkon_hinta_nyt.yaml`](packages/sahkon_hinta_nyt.yaml) into
-your `config/packages/` folder and restart Home Assistant.
-Want a different number of cheap hours? Change `hours=4` in the URL.
-
-Use **either** A or B, not both – they create the same entities.
-
-### 2. Import the blueprints
-
-[![Import: cheapest hours](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsahkonhintanyt-ha%2Fsahkon-hinta-nyt-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsahkon-hinta-nyt%2Fcheap_hours_switch.yaml)
-Cheapest hours → turn on device
-
-[![Import: price alert](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsahkonhintanyt-ha%2Fsahkon-hinta-nyt-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsahkon-hinta-nyt%2Fprice_alert.yaml)
-Price alert
-
-### 3. Price card
+[![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=sahkonhintanyt-ha&repository=sahkon-hinta-card&category=plugin)
 
 ![Sähkön hinta card](images/card-preview.png)
 
-The integration includes a ready-made dashboard card: current price, price level,
-today's and tomorrow's prices as a bar chart (negative prices hang below the zero
-line), cheapest 3-hour window, and lowest / average / highest price.
+- Current price with price level (negative, cheap, normal, expensive, very expensive)
+- Today's and tomorrow's prices as a bar chart; negative prices hang below the zero line
+- Cheapest 3-hour window, and lowest / average / highest price of the day
+- Hover or tap a bar to see the exact price
+- Follows your Home Assistant theme (light and dark)
 
-The card is installed together with the integration – there is nothing to copy and
-no resource to add. After you add the integration, refresh the browser, then edit a
-dashboard → **Add card** → search for **Sähkön hinta**, or use YAML:
+Right from the card (admin users):
+
+- **Ilmoitus** – price alert to your phone or Home Assistant notifications
+  (below / above a limit, or when tomorrow's prices are published)
+- **Ohjaus** – run a device or a scene during the cheapest hours or below a price limit
+- **Scene** – save the current state of chosen devices as a scene
+
+Everything the card creates is a normal Home Assistant automation or scene (marked with ⚡).
+
+## Requirements
+
+The card reads `sensor.sahkon_hinta_nyt`. Install the free sensor package first:
+**[sahkon-hinta-nyt-ha](https://github.com/sahkonhintanyt-ha/sahkon-hinta-nyt-ha)**
+(no API key, uses Home Assistant's built-in REST integration).
+
+Data: **[Sähkön hinta nyt – sähkönhintanyt.org](https://sähkönhintanyt.org/)**
+(ENTSO-E / Nord Pool day-ahead, VAT 25.5 % included).
+
+## Installation
+
+### HACS (recommended)
+
+1. Click the button above, or in HACS open ⋮ → **Custom repositories**, add
+   `https://github.com/sahkonhintanyt-ha/sahkon-hinta-card` with type **Dashboard**.
+2. Download **Sähkön hinta card** and refresh your browser.
+
+### Manual
+
+1. Copy `sahkon-hinta-card.js` to `config/www/`.
+2. Settings → Dashboards → ⋮ → Resources → Add resource:
+   `/local/sahkon-hinta-card.js`, type **JavaScript module**.
+
+## Configuration
 
 ```yaml
 type: custom:sahkon-hinta-card
 entity: sensor.sahkon_hinta_nyt
 # optional:
 # name: Sähkön hinta nyt
-# language: auto           # auto (follows Home Assistant), fi or en
+# cheap_entity: binary_sensor.sahko_halpaa
 # thresholds: [5, 10, 15]   # cheap / normal / expensive limits in snt/kWh
+# show_actions: true        # Ilmoitus / Ohjaus / Scene buttons
 # show_source: true
 # time_zone: Europe/Helsinki # times are shown in Finnish time by default
-# show_actions: true        # alert / control / scene buttons
-# highlight_entities:       # colour the quarters when these devices were on (today)
-#   - switch.boiler
-#   - climate.radiator
-# highlight_color: "#ffd60a"
 ```
-
-**Finnish or English (1.4.0+).** The card follows your Home Assistant language:
-Finnish when Home Assistant is in Finnish, English otherwise. Set `language: fi` or
-`language: en` to choose yourself. Automations and alerts created from the card
-use the same language.
-
-**Show when your devices ran (1.3.1+).** List devices under `highlight_entities`
-and the card colours today's quarters in which any of them was on, using Home
-Assistant's history (the recorder must keep these entities, which it does by
-default). Hover a bar to see which device was on. Any state other than `off`,
-`idle`, `standby`, `unavailable` or `unknown` counts as on, so switches, lights,
-climate (`heat`) and water heaters all work. Change the colour with
-`highlight_color` (any CSS colour). The Huomenna tab is not affected.
-
-Right from the card (admin users) you can also:
-
-- **Ilmoitus** – create a price alert (below / above a limit, or when tomorrow's
-  prices are published) to your phone or Home Assistant notifications
-- **Ohjaus** – run a device or a scene during the cheapest hours, or whenever the
-  price is below your limit
-- **Scene** – save the current state of chosen devices as a scene
-
-Everything the card creates is a normal Home Assistant automation or scene
-(marked with ⚡), so you can edit it later in Settings. The card lists them and
-lets you switch them on/off or delete them.
-
-The card comes with the integration (Option A). If you used an older manual copy
-of the card, you can remove the old `/local/sahkon-hinta-card.js` resource and file.
-
-### 4. Optional: ApexCharts chart
-
-Needs [apexcharts-card](https://github.com/RomRider/apexcharts-card) from the Marketplace (HACS).
-
-```yaml
-type: custom:apexcharts-card
-header:
-  show: true
-  title: Sähkön hinta
-graph_span: 2d
-span:
-  start: day
-now:
-  show: true
-series:
-  - entity: sensor.sahkon_hinta_nyt
-    type: column
-    data_generator: |
-      return [...entity.attributes.raw_today, ...entity.attributes.raw_tomorrow]
-        .map((p) => [new Date(p.start).getTime(), p.value]);
-```
-
-## API
-
-Free, no key, CORS enabled. Base URL: `https://api.sähkönhintanyt.org`
-
-| Endpoint | Returns |
-|---|---|
-| `/v1/now?zone=FI` | Current price (JSON) |
-| `/v1/now.txt?zone=FI` | Current price (plain number) |
-| `/v1/is-cheap?zone=FI&hours=4` | Is it cheap now? |
-| `/v1/cheapest?zone=FI&hours=3` | Cheapest 3-hour window |
-| `/v1/prices?zone=FI&day=today` | Today's 15-minute prices |
-| `/v1/ha?zone=FI` | Home Assistant format |
-
-Full documentation: [sähkönhintanyt.org/integraatiot/home-assistant](https://sähkönhintanyt.org/integraatiot/home-assistant/)
-
-If you show the prices publicly, please credit the source with a link to
-[sähkönhintanyt.org](https://sähkönhintanyt.org/).
-
----
 
 ## Suomeksi
 
-Pörssisähkön hinta Home Assistantiin: hinta nyt, päivän halvimmat tunnit,
-huomisen hinnat ja valmiit automaatiot. Asennus Marketplacesta (HACS) integraationa tai
-YAML-pakettina. Ei API-avainta, ei rekisteröitymistä.
-
-1. Home Assistant 2026.11 tai uudempi: Asetukset → **Marketplace**, hae **Sähkön hinta nyt**
-   ja valitse **Install** – asetukset avautuvat heti.
-   Vanhempi Home Assistant: avaa HACS, hae **Sähkön hinta nyt**, valitse **Download**,
-   käynnistä Home Assistant uudelleen ja lisää integraatio: Asetukset → Laitteet ja
-   palvelut → Lisää integraatio → Sähkön hinta nyt.
-   Vaihtoehtoisesti voit käyttää YAML-pakettia (ks. yllä).
-2. Jos integraatio ei löydy hausta, lisää se mukautettuna repositoriona
-   (osoite yllä, tyyppi **Integration**).
-3. Tuo blueprintit yllä olevilla painikkeilla.
-4. Hintakortti asentuu integraation mukana: päivitä selain ja lisää kojelautaan kortti **Sähkön hinta** (`type: custom:sahkon-hinta-card`).
-
-Uudet anturit: `sensor.sahkon_hinta_nyt` ja `binary_sensor.sahko_halpaa`
-(päällä vuorokauden neljänä halvimpana tuntina).
-
-Tarkempi ohje ja vastaukset yleisiin kysymyksiin:
-**[Sähkön hinta nyt – Home Assistant -ohje](https://sähkönhintanyt.org/integraatiot/home-assistant/)**
-
-## Prices on the web / Hinnat verkossa
-
-- [Sähkön hinta tänään](https://sähkönhintanyt.org/sahkon-hinta-tanaan/) – today's prices hour by hour
-- [Sähkön hinta huomenna](https://sähkönhintanyt.org/sahkon-hinta-huomenna/) – tomorrow's prices (published around 14:15 Finnish time)
-- [Sähkön keskihinta](https://sähkönhintanyt.org/sahkon-keskihinta/) – monthly averages
-- [Sähkön siirtohinnat](https://sähkönhintanyt.org/sahkon-siirtohinta/) – network transfer prices
-- [Sähköyhtiöt](https://sähkönhintanyt.org/sahkoyhtiot/) – contract and margin comparison
+Pörssisähkön hintakortti Home Assistantiin: hinta nyt, tämän päivän ja huomisen
+hinnat pylväskaaviona, halvin kolmen tunnin jakso sekä hintailmoitukset,
+laitteiden ohjaus halvimpina tunteina ja scenejen tallennus suoraan kortista.
+Asenna ensin anturipaketti [sahkon-hinta-nyt-ha](https://github.com/sahkonhintanyt-ha/sahkon-hinta-nyt-ha).
 
 ## License
 
